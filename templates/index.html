@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Spent this month: {{ money(total) }}</h1>
+    <form method="get">
+      <label>Month <input type="month" name="month" value="{{ month }}" onchange="this.form.submit()"></label>
+      <noscript><button>Show</button></noscript>
+    </form>
+  </header>
+
+  {% for message in get_flashed_messages() %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
+
+  <form class="add" method="post" action="{{ url_for('add') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Description <input name="description" maxlength="100" required></label>
+    <label>Amount <input type="number" name="amount" step="0.01" min="0.01" required></label>
+    <label>Category <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <label>Date <input type="date" name="spent_on" value="{{ today }}" required></label>
+    <button>Add expense</button>
+  </form>
+
+  {% if totals %}
+  <h2>By category</h2>
+  {% for t in totals %}
+    <div class="bar"><span>{{ t.category }}</span><span>{{ money(t.cents) }}</span>
+      <progress value="{{ t.cents }}" max="{{ total }}"></progress></div>
+  {% endfor %}
+  {% endif %}
+
+  <h2>Expenses</h2>
+  <ul>
+  {% for r in rows %}
+    <li>
+      <div>{{ r.description }}<small>{{ r.category }}, {{ r.spent_on }}</small></div>
+      <strong>{{ money(r.cents) }}</strong>
+      <form method="post" action="{{ url_for('delete', expense_id=r.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="month" value="{{ month }}">
+        <button class="delete">Delete</button>
+      </form>
+    </li>
+  {% else %}
+    <li>No expenses for this month yet. Add one above.</li>
+  {% endfor %}
+  </ul>
+</main>
+</body>
+</html>
